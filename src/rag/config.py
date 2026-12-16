@@ -1,0 +1,115 @@
+"""Load and validate project configuration from configs/config.yaml and .env."""
+from __future__ import annotations
+
+import logging
+import os
+from pathlib import Path
+from typing import Literal
+
+import yaml
+from dotenv import load_dotenv
+from pydantic import BaseModel, Field, ValidationError, model_validator
+
+logger = logging.getLogger(__name__)
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_CONFIG_PATH = PROJECT_ROOT / "configs" / "config.yaml"
+PLACEHOLDER_KEY = "your-key-here"
+
+
+class ConfigError(Exception):
+    """Raised when configuration is missing, malformed or invalid."""
+
+
+class PathsConfig(BaseModel):
+    raw_dir: Path
+    processed_dir: Path
+    vector_store_dir: Path
+
+
+class ChunkingConfig(BaseModel):
+    chunk_tokens: int = Field(gt=0)
+    overlap_tokens: int = Field(ge=0)
+
+    @model_validator(mode="after")
+    def _overlap_smaller_than_chunk(self) -> ChunkingConfig:
+        if self.overlap_tokens >= self.chunk_tokens:
+            raise ValueError("overlap_tokens must be smaller than chunk_tokens")
+        return self
+
+
+class EmbeddingsConfig(BaseModel):
+    model_name: str = Field(min_length=1)
+
+
+class RetrievalConfig(BaseModel):
+    top_k: int = Field(ge=1, le=50)
+    use_mmr: bool
+    mmr_lambda: float = Field(ge=0.0, le=1.0)
+
+
+class LLMConfig(BaseModel):
+    provider: Literal["gemini", "ollama", "mock"]
+    model: str = Field(min_length=1)
+    max_output_tokens: int = Field(gt=0)
+    temperature: float = Field(ge=0.0, le=2.0)
+    max_retries: int = Field(ge=0)
+    timeout_seconds: float = Field(gt=0)
+
+
+class LimitsConfig(BaseModel):
+    max_file_mb: int = Field(gt=0)
+    max_pages: int = Field(gt=0)
+    max_question_chars: int = Field(gt=0)
+
+
+class AppConfig(BaseModel):
+    seed: int
+    paths: PathsConfig
+    embeddings: EmbeddingsConfig
+    chunking: ChunkingConfig
+    retrieval: RetrievalConfig
+    llm: LLMConfig
+    limits: LimitsConfig
+
+
+def load_config(path: Path | None = None) -> AppConfig:
+    """Read the YAML config, validate it, and resolve relative paths against the project root."""
+    config_path = Path(path) if path else DEFAULT_CONFIG_PATH
+    if not config_path.is_file():
+        raise ConfigError(f"Config file not found: {config_path}")
+
+    load_dotenv(PROJECT_ROOT / ".env")
+
+    try:
+        raw = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    except yaml.YAMLError as exc:
+        raise ConfigError(f"Config file is not valid YAML: {exc}") from exc
+
+    if not isinstance(raw, dict):
+        raise ConfigError("Config file must contain a YAML mapping at the top level")
+
+    try:
+        config = AppConfig(**raw)
+    except ValidationError as exc:
+        raise ConfigError(f"Invalid config values: {exc}") from exc
+
+    for name in ("raw_dir", "processed_dir", "vector_store_dir"):
+        value = getattr(config.paths, name)
+        if not value.is_absolute():
+            setattr(config.paths, name, PROJECT_ROOT / value)
+
+    logger.debug("Loaded config from %s", config_path)
+    return config
+
+
+def require_api_key(provider: str) -> str:
+    """Return the API key for a provider, failing fast if it is missing."""
+    if provider != "gemini":
+        return ""
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not key or key == PLACEHOLDER_KEY:
+        raise ConfigError(
+            "GEMINI_API_KEY is not set. Copy .env.example to .env and add your key."
+        )
+    return key

@@ -1,0 +1,31 @@
+seed: 42
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  vector_store_dir: chroma_db
+
+chunking:
+  chunk_tokens: 800
+  overlap_tokens: 100
+
+embeddings:
+  model_name: sentence-transformers/all-MiniLM-L6-v2
+
+retrieval:
+  top_k: 5
+  use_mmr: true
+  mmr_lambda: 0.5
+
+llm:
+  provider: gemini        # gemini | ollama | mock
+  model: gemini-2.5-flash # TO VERIFY in AI Studio: must be a model your free key can call
+  max_output_tokens: 600
+  temperature: 0.2
+  max_retries: 4
+  timeout_seconds: 30
+
+limits:
+  max_file_mb: 10
+  max_pages: 200
+  max_question_chars: 1000
