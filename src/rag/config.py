@@ -40,6 +40,7 @@ class ChunkingConfig(BaseModel):
 
 class EmbeddingsConfig(BaseModel):
     model_name: str = Field(min_length=1)
+    max_seq_length: int = Field(gt=2)
 
 
 class RetrievalConfig(BaseModel):
@@ -71,6 +72,16 @@ class AppConfig(BaseModel):
     retrieval: RetrievalConfig
     llm: LLMConfig
     limits: LimitsConfig
+    @model_validator(mode="after")
+    def _chunks_fit_embedding_model(self) -> AppConfig:
+        # 2 tokens are reserved for the model's special start and end tokens
+        limit = self.embeddings.max_seq_length - 2
+        if self.chunking.chunk_tokens > limit:
+            raise ValueError(
+                f"chunk_tokens ({self.chunking.chunk_tokens}) exceeds what the embedding model "
+                f"can read ({limit}); longer chunks would be silently truncated"
+            )
+        return self
 
 
 def load_config(path: Path | None = None) -> AppConfig:

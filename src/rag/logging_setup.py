@@ -10,3 +10,5 @@ def setup_logging(level: str = "INFO") -> None:
         level=getattr(logging, level.upper(), logging.INFO),
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
+    for noisy in ("httpx", "httpx2", "httpcore", "huggingface_hub", "google_genai"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)

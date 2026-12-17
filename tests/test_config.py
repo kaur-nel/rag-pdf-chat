@@ -16,7 +16,7 @@ def _write_modified(tmp_path: Path, mutate) -> Path:
 
 def test_default_config_loads_and_paths_are_absolute():
     cfg = load_config()
-    assert cfg.chunking.chunk_tokens == 800
+    assert cfg.chunking.chunk_tokens == 200
     assert cfg.paths.raw_dir.is_absolute()
 
 
@@ -73,3 +73,8 @@ def test_api_key_present_and_non_gemini_provider(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "abc123")
     assert require_api_key("gemini") == "abc123"
     assert require_api_key("mock") == ""
+    
+def test_chunk_larger_than_embedding_model_limit_rejected(tmp_path):
+    path = _write_modified(tmp_path, lambda d: d["chunking"].update(chunk_tokens=300))
+    with pytest.raises(ConfigError, match="embedding model"):
+        load_config(path)

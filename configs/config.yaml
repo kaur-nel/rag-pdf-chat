@@ -5,12 +5,13 @@ paths:
   processed_dir: data/processed
   vector_store_dir: chroma_db
 
-chunking:
-  chunk_tokens: 800
-  overlap_tokens: 100
-
 embeddings:
   model_name: sentence-transformers/all-MiniLM-L6-v2
+  max_seq_length: 256   # tokens the model reads; longer input is silently cut off
+
+chunking:
+  chunk_tokens: 200
+  overlap_tokens: 40
 
 retrieval:
   top_k: 5
