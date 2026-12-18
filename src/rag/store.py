@@ -1,6 +1,7 @@
 """Persistent vector store (ChromaDB), one collection per chat session."""
 from __future__ import annotations
 
+import hashlib
 import logging
 import re
 from dataclasses import dataclass
@@ -32,7 +33,27 @@ class RetrievedChunk:
     filename: str
     page_number: int
     text: str
-    score: float  # cosine similarity: 1.0 identical, 0.0 unrelated
+    score: float  # meaning depends on the retrieval method (cosine, BM25, fused or reranker score)
+
+
+@dataclass(frozen=True)
+class DenseResult:
+    """Dense search hits plus the vectors that MMR needs."""
+
+    hits: list[RetrievedChunk]
+    vectors: list[list[float]]  # one stored vector per hit, same order
+    query_vector: list[float]
+
+
+def _hit(chunk_id: str, text: str, meta: dict[str, Any], score: float) -> RetrievedChunk:
+    return RetrievedChunk(
+        chunk_id=chunk_id,
+        doc_id=meta["doc_id"],
+        filename=meta["filename"],
+        page_number=int(meta["page_number"]),
+        text=text,
+        score=score,
+    )
 
 
 class VectorStore:
@@ -122,6 +143,24 @@ class VectorStore:
         docs = [IndexedDocument(d, names[d], n) for d, n in counts.items()]
         return sorted(docs, key=lambda d: (d.filename, d.doc_id))
 
+    def get_all_chunks(self, session_id: str) -> list[RetrievedChunk]:
+        """Every chunk of the session in document order (score is 0.0), for keyword indexing."""
+        data = self._collection(session_id).get(include=["documents", "metadatas"])
+        chunks = [
+            (meta["doc_id"], int(meta["chunk_index"]), _hit(cid, text, meta, 0.0))
+            for cid, text, meta in zip(
+                data["ids"], data["documents"], data["metadatas"], strict=True
+            )
+        ]
+        chunks.sort(key=lambda item: (item[0], item[1]))
+        return [chunk for _, _, chunk in chunks]
+
+    def corpus_signature(self, session_id: str) -> str:
+        """Changes whenever the set of chunks in the session changes."""
+        ids = sorted(self._collection(session_id).get(include=[])["ids"])
+        digest = hashlib.sha1("|".join(ids).encode("utf-8")).hexdigest()[:16]
+        return f"{len(ids)}:{digest}"
+
     def delete_document(self, session_id: str, doc_id: str) -> int:
         """Remove one document's chunks. Returns how many were removed."""
         collection = self._collection(session_id)
@@ -134,34 +173,39 @@ class VectorStore:
         if name in [c.name for c in self._client.list_collections()]:
             self._client.delete_collection(name)
 
-    def search(self, session_id: str, question: str, top_k: int) -> list[RetrievedChunk]:
-        """Plain similarity search (MMR re-ranking is added later)."""
+    @staticmethod
+    def _check_query(question: str, top_k: int) -> str:
         if not question or not question.strip():
             raise ValueError("question must be non-empty")
         if top_k < 1:
             raise ValueError("top_k must be at least 1")
+        return question.strip()
+
+    def search_candidates(self, session_id: str, question: str, n: int) -> DenseResult:
+        """Dense similarity search that also returns stored vectors (needed for MMR)."""
+        question = self._check_query(question, n)
         collection = self._collection(session_id)
         if collection.count() == 0:
-            return []
-        [vector] = self._embedder.embed([question.strip()])
+            return DenseResult(hits=[], vectors=[], query_vector=[])
+        [query_vector] = self._embedder.embed([question])
         result = collection.query(
-            query_embeddings=[vector],
-            n_results=top_k,
-            include=["documents", "metadatas", "distances"],
+            query_embeddings=[query_vector],
+            n_results=n,
+            include=["documents", "metadatas", "distances", "embeddings"],
         )
-        hits: list[RetrievedChunk] = []
-        for cid, text, meta, dist in zip(
-            result["ids"][0], result["documents"][0],
-            result["metadatas"][0], result["distances"][0], strict=True,
-            ):
-            hits.append(
-                RetrievedChunk(
-                    chunk_id=cid,
-                    doc_id=meta["doc_id"],
-                    filename=meta["filename"],
-                    page_number=int(meta["page_number"]),
-                    text=text,
-                    score=1.0 - float(dist),
-                )
+        hits = [
+            _hit(cid, text, meta, 1.0 - float(dist))
+            for cid, text, meta, dist in zip(
+                result["ids"][0],
+                result["documents"][0],
+                result["metadatas"][0],
+                result["distances"][0],
+                strict=True,
             )
-        return hits
+        ]
+        vectors = [[float(x) for x in vec] for vec in result["embeddings"][0]]
+        return DenseResult(hits=hits, vectors=vectors, query_vector=list(query_vector))
+
+    def search(self, session_id: str, question: str, top_k: int) -> list[RetrievedChunk]:
+        """Plain similarity search (cosine)."""
+        return self.search_candidates(session_id, question, top_k).hits

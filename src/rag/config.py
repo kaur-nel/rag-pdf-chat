@@ -43,10 +43,21 @@ class EmbeddingsConfig(BaseModel):
     max_seq_length: int = Field(gt=2)
 
 
+RetrievalMethod = Literal["dense", "dense_mmr", "bm25", "hybrid", "dense_rerank", "hybrid_rerank"]
+
+
 class RetrievalConfig(BaseModel):
+    method: RetrievalMethod
     top_k: int = Field(ge=1, le=50)
-    use_mmr: bool
     mmr_lambda: float = Field(ge=0.0, le=1.0)
+    candidate_pool: int = Field(ge=1, le=200)
+    reranker_model: str = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _pool_at_least_top_k(self) -> RetrievalConfig:
+        if self.candidate_pool < self.top_k:
+            raise ValueError("candidate_pool must be at least top_k")
+        return self
 
 
 class LLMConfig(BaseModel):

@@ -12,6 +12,7 @@ from rag.config import ConfigError, load_config
 from rag.embeddings import SentenceTransformerEmbedder
 from rag.ingest.pdf import IngestError, parse_pdf_file
 from rag.logging_setup import setup_logging
+from rag.retrieval import build_retriever
 from rag.store import VectorStore
 from rag.tokens import make_token_counter
 
@@ -47,8 +48,10 @@ def main(argv: list[str] | None = None) -> int:
         for item in store.list_documents(args.session):
             print(f"  in store: {item.filename} ({item.num_chunks} chunks)")
 
+        retriever = build_retriever(cfg, store)
         top_k = args.top_k or cfg.retrieval.top_k
-        for hit in store.search(args.session, args.question, top_k):
+        print(f"method: {cfg.retrieval.method}")
+        for hit in retriever.retrieve(args.session, args.question, cfg.retrieval.method, top_k):
             snippet = hit.text[:160].replace("\n", " ")
             print(f"[{hit.score:.3f}] {hit.filename} p.{hit.page_number}: {snippet}...")
     except (ConfigError, IngestError, FileNotFoundError, ValueError) as exc:
