@@ -27,6 +27,7 @@ llm:
   temperature: 0.2
   max_retries: 4
   timeout_seconds: 30
+  requests_per_minute: 10   # stay under the 15 RPM free-tier limit; retries count too
 
 limits:
   max_file_mb: 10

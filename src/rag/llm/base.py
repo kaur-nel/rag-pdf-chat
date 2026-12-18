@@ -17,6 +17,10 @@ class LLMPermanentError(LLMError):
     """A failure that retrying will not fix (bad request, empty or blocked response)."""
 
 
+class LLMQuotaExhaustedError(LLMPermanentError):
+    """The provider's daily quota is used up: retrying cannot succeed until it resets."""
+
+
 class LLMProvider(ABC):
     """Interface every provider implements."""
 

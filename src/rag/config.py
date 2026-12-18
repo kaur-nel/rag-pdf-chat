@@ -67,6 +67,8 @@ class LLMConfig(BaseModel):
     temperature: float = Field(ge=0.0, le=2.0)
     max_retries: int = Field(ge=0)
     timeout_seconds: float = Field(gt=0)
+    # kept below the provider's per-minute limit (Gemini free tier: 15 RPM)
+    requests_per_minute: int = Field(default=10, ge=1)
 
 
 class LimitsConfig(BaseModel):
