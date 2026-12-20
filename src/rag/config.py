@@ -77,6 +77,13 @@ class LimitsConfig(BaseModel):
     max_question_chars: int = Field(gt=0)
 
 
+class MemoryConfig(BaseModel):
+    """Conversation memory. Defaults keep configs written before this block existed valid."""
+
+    max_turns: int = Field(default=6, ge=1, le=20)
+    max_chars_per_turn: int = Field(default=500, ge=50, le=5000)
+
+
 class AppConfig(BaseModel):
     seed: int
     paths: PathsConfig
@@ -85,6 +92,8 @@ class AppConfig(BaseModel):
     retrieval: RetrievalConfig
     llm: LLMConfig
     limits: LimitsConfig
+    memory: MemoryConfig = Field(default_factory=MemoryConfig)
+
     @model_validator(mode="after")
     def _chunks_fit_embedding_model(self) -> AppConfig:
         # 2 tokens are reserved for the model's special start and end tokens

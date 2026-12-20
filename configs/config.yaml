@@ -33,3 +33,7 @@ limits:
   max_file_mb: 10
   max_pages: 200
   max_question_chars: 1000
+
+memory:
+  max_turns: 6              # question/answer pairs kept for follow-up rewriting
+  max_chars_per_turn: 500   # each stored answer is cut to this many characters in prompts

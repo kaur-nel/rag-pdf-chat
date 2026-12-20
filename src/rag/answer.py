@@ -57,6 +57,8 @@ class Answer:
     sources: list[Source] = field(default_factory=list)  # every excerpt the LLM was shown
     invalid_citations: list[int] = field(default_factory=list)  # numbers that matched no excerpt
     partial: bool = False  # the stream broke part-way; text is only what arrived
+    # the question actually used for retrieval; set by ChatSession, empty for a plain AnswerService
+    standalone_question: str = ""
 
     @property
     def grounded(self) -> bool:
@@ -151,20 +153,30 @@ class AnswerStream:
 
     If the stream breaks after some text arrived, iteration ends normally, .error holds the
     failure and .result is marked partial. A failure before any text is raised.
+
+    `on_finish`, if given, is called once with the finished Answer and returns the Answer to
+    expose as .result. It runs only when iteration completes (also after a broken stream), never
+    for a stream that fails before any text or is abandoned part-way.
     """
 
     def __init__(
-        self, pieces: Iterator[str], finish: Callable[[str, bool], Answer]
+        self,
+        pieces: Iterator[str],
+        finish: Callable[[str, bool], Answer],
+        on_finish: Callable[[Answer], Answer] | None = None,
     ) -> None:
         self._pieces = pieces
         self._finish = finish
+        self._on_finish = on_finish
         self._answer: Answer | None = None
         self.error: LLMError | None = None
 
     @classmethod
-    def resolved(cls, answer: Answer) -> AnswerStream:
+    def resolved(
+        cls, answer: Answer, on_finish: Callable[[Answer], Answer] | None = None
+    ) -> AnswerStream:
         """A stream for an answer that needed no LLM call: yields its text once."""
-        return cls(iter([answer.text]), lambda _text, _partial: answer)
+        return cls(iter([answer.text]), lambda _text, _partial: answer, on_finish)
 
     @property
     def result(self) -> Answer:
@@ -187,7 +199,8 @@ class AnswerStream:
             self.error = exc
             partial = True
             logger.warning("Answer stream broke after %d chunks: %s", len(parts), exc)
-        self._answer = self._finish("".join(parts), partial)
+        answer = self._finish("".join(parts), partial)
+        self._answer = self._on_finish(answer) if self._on_finish else answer
 
 
 class AnswerService:
@@ -205,7 +218,8 @@ class AnswerService:
         self._llm = llm
         self._max_chars = max_question_chars
 
-    def _check_question(self, question: str) -> str:
+    def check_question(self, question: str) -> str:
+        """Return the stripped question, or raise QuestionError if it is empty or too long."""
         if not isinstance(question, str) or not question.strip():
             raise QuestionError("Please type a question.")
         question = question.strip()
@@ -217,7 +231,7 @@ class AnswerService:
 
     def _prepare(self, session_id: str, question: str) -> BuiltPrompt | Answer:
         """Validate, retrieve and build the prompt, or return an answer that needs no LLM."""
-        question = self._check_question(question)
+        question = self.check_question(question)
         if not self._store.list_documents(session_id):
             return Answer(NO_DOCUMENTS_MESSAGE, "no_documents")
         chunks = self._retriever.search(session_id, question)
@@ -238,14 +252,20 @@ class AnswerService:
         )
         return answer
 
-    def ask_stream(self, session_id: str, question: str) -> AnswerStream:
+    def ask_stream(
+        self,
+        session_id: str,
+        question: str,
+        on_finish: Callable[[Answer], Answer] | None = None,
+    ) -> AnswerStream:
         prepared = self._prepare(session_id, question)
         if isinstance(prepared, Answer):
-            return AnswerStream.resolved(prepared)
+            return AnswerStream.resolved(prepared, on_finish)
         sources = prepared.sources
         return AnswerStream(
             self._llm.stream(prepared.prompt, system=prepared.system),
             lambda text, partial: build_answer(text, sources, partial),
+            on_finish,
         )
 
 
