@@ -125,7 +125,7 @@ def parse_pdf_bytes(data: bytes, filename: str, limits: LimitsConfig) -> ParsedD
         reader = PdfReader(io.BytesIO(data))
         unlocked = (not reader.is_encrypted) or bool(reader.decrypt(""))
         num_pages = len(reader.pages) if unlocked else 0
-    except Exception as exc:  # noqa: BLE001 - untrusted inputraise CorruptPdfError(f"'{name}' could not be read as a PDF ({type(exc).__name__}).") from exc
+    except Exception as exc:  # noqa: BLE001 - untrusted input
         raise CorruptPdfError(
             f"'{name}' could not be read as a PDF ({type(exc).__name__})."
         ) from exc

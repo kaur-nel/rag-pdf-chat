@@ -33,6 +33,8 @@ limits:
   max_file_mb: 10
   max_pages: 200
   max_question_chars: 1000
+  max_docs_per_session: 5
+  max_chunks_per_session: 1500   # about 340 pages of text like attention.pdf (4.4 chunks per page)
 
 memory:
   max_turns: 6              # question/answer pairs kept for follow-up rewriting

@@ -75,6 +75,9 @@ class LimitsConfig(BaseModel):
     max_file_mb: int = Field(gt=0)
     max_pages: int = Field(gt=0)
     max_question_chars: int = Field(gt=0)
+    # per chat session; defaults keep configs written before these keys existed valid
+    max_docs_per_session: int = Field(default=5, ge=1)
+    max_chunks_per_session: int = Field(default=1500, ge=1)
 
 
 class MemoryConfig(BaseModel):
