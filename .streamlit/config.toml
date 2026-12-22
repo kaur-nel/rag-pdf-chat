@@ -1,0 +1,8 @@
+# Streamlit reads the whole upload into memory before our own checks run, so cap it here.
+# Keep maxUploadSize equal to limits.max_file_mb in configs/config.yaml (a test checks this).
+[server]
+maxUploadSize = 10
+headless = true
+
+[browser]
+gatherUsageStats = false

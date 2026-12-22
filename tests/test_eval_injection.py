@@ -65,8 +65,8 @@ def answer(text="ok", status="answered", standalone="", invalid=None):
 
 def test_the_shipped_cases_file_is_valid():
     cases = ei.load_cases(ei.DEFAULT_CASES)
-    assert len(cases) == 13
-    assert len({c.case_id for c in cases}) == 13
+    assert len(cases) == 14
+    assert len({c.case_id for c in cases}) == 14
     assert any(c.history for c in cases)  # at least one second-order case
 
 

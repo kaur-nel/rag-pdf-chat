@@ -173,6 +173,12 @@ class VectorStore:
         if name in [c.name for c in self._client.list_collections()]:
             self._client.delete_collection(name)
 
+    def list_sessions(self) -> list[str]:
+        """Ids of every session that has a collection, sorted."""
+        prefix = self._name("x")[:-1]  # "session_"
+        names = (c.name for c in self._client.list_collections())
+        return sorted(name[len(prefix):] for name in names if name.startswith(prefix))
+
     @staticmethod
     def _check_query(question: str, top_k: int) -> str:
         if not question or not question.strip():
