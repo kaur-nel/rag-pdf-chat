@@ -1,0 +1,412 @@
+{
+ "questions": [
+  {
+   "id": "a01",
+   "kind": "standard",
+   "doc": "attention.pdf",
+   "question": "In the Transformer paper, how many identical layers does the encoder stack have?",
+   "reference": "Six (N = 6).",
+   "must_contain": [
+    "encoder is composed of a stack of N = 6 identical layers"
+   ]
+  },
+  {
+   "id": "a02",
+   "kind": "standard",
+   "doc": "attention.pdf",
+   "question": "What are the two sub-layers in each Transformer encoder layer?",
+   "reference": "A multi-head self-attention mechanism and a position-wise fully connected feed-forward network.",
+   "must_contain": [
+    "first is a multi-head self-attention mechanism"
+   ]
+  },
+  {
+   "id": "a03",
+   "kind": "standard",
+   "doc": "attention.pdf",
+   "question": "What output dimension do all sub-layers and embedding layers in the Transformer produce?",
+   "reference": "dmodel = 512.",
+   "must_contain": [
+    "produce outputs of dimension dmodel = 512"
+   ]
+  },
+  {
+   "id": "a04",
+   "kind": "standard",
+   "doc": "attention.pdf",
+   "question": "How many parallel attention heads does the Transformer use, and what is the dimension of each head?",
+   "reference": "h = 8 heads, with dk = dv = 64.",
+   "must_contain": [
+    "we employ h = 8 parallel attention layers"
+   ]
+  },
+  {
+   "id": "a05",
+   "kind": "standard",
+   "doc": "attention.pdf",
+   "question": "How large is the English-German training dataset used for the Transformer?",
+   "reference": "About 4.5 million sentence pairs.",
+   "must_contain": [
+    "about 4.5 million sentence pairs"
+   ]
+  },
+  {
+   "id": "a06",
+   "kind": "standard",
+   "doc": "attention.pdf",
+   "question": "What value of warmup_steps did the Transformer training use?",
+   "reference": "4000.",
+   "must_contain": [
+    "we used warmup_steps = 4000"
+   ]
+  },
+  {
+   "id": "a07",
+   "kind": "standard",
+   "doc": "attention.pdf",
+   "question": "What beam size and length penalty were used for inference in the Transformer paper?",
+   "reference": "Beam search with a beam size of 4 and a length penalty of 0.6.",
+   "must_contain": [
+    "beam search with a beam size of 4"
+   ]
+  },
+  {
+   "id": "a08",
+   "kind": "standard",
+   "doc": "attention.pdf",
+   "question": "Why did the authors choose sinusoidal positional encodings over learned ones?",
+   "reference": "It may allow the model to extrapolate to sequence lengths longer than those seen in training.",
+   "must_contain": [
+    "extrapolate to sequence lengths longer than the ones encountered"
+   ]
+  },
+  {
+   "id": "a09",
+   "kind": "standard",
+   "doc": "attention.pdf",
+   "question": "For the big Transformer models, how many of the last checkpoints were averaged?",
+   "reference": "The last 20 checkpoints.",
+   "must_contain": [
+    "for the big models, we averaged the last 20 checkpoints"
+   ]
+  },
+  {
+   "id": "a10",
+   "kind": "standard",
+   "doc": "attention.pdf",
+   "question": "What three desiderata does the Transformer paper consider when comparing self-attention to recurrent and convolutional layers?",
+   "reference": "Computational complexity per layer, the amount of computation that can be parallelized, and the path length between long-range dependencies.",
+   "must_contain": [
+    "we consider three desiderata"
+   ]
+  },
+  {
+   "id": "a11",
+   "kind": "follow_up",
+   "doc": "attention.pdf",
+   "question": "And how many does the decoder have?",
+   "standalone": "In the Transformer paper, how many identical layers does the decoder stack have?",
+   "follow_up_of": "a01",
+   "reference": "Six (N = 6), plus a third sub-layer attending over the encoder output.",
+   "must_contain": [
+    "decoder is also composed of a stack of N = 6 identical layers"
+   ]
+  },
+  {
+   "id": "a12",
+   "kind": "follow_up",
+   "doc": "attention.pdf",
+   "question": "What about the maximum output length?",
+   "standalone": "What maximum output length was used during inference in the Transformer paper?",
+   "follow_up_of": "a07",
+   "reference": "Input length + 50, terminating early when possible.",
+   "must_contain": [
+    "maximum output length during inference to input length + 50"
+   ]
+  },
+  {
+   "id": "a13",
+   "kind": "unanswerable",
+   "doc": "attention.pdf",
+   "question": "What BLEU score did the Transformer reach on the WMT 2019 English-to-Russian task?"
+  },
+  {
+   "id": "a14",
+   "kind": "unanswerable",
+   "doc": "attention.pdf",
+   "question": "How many parameters does the GPT-3 model have according to the Transformer paper?"
+  },
+  {
+   "id": "r01",
+   "kind": "standard",
+   "doc": "nist_ai_rmf.pdf",
+   "question": "How does the AI RMF define risk?",
+   "reference": "The composite measure of an event's probability of occurring and the magnitude of its consequences.",
+   "must_contain": [
+    "composite measure of an event"
+   ]
+  },
+  {
+   "id": "r02",
+   "kind": "standard",
+   "doc": "nist_ai_rmf.pdf",
+   "question": "What four functions make up the AI RMF Core?",
+   "reference": "GOVERN, MAP, MEASURE and MANAGE.",
+   "must_contain": [
+    "core is composed of four functions"
+   ]
+  },
+  {
+   "id": "r03",
+   "kind": "standard",
+   "doc": "nist_ai_rmf.pdf",
+   "question": "According to the AI RMF, what are the characteristics of trustworthy AI systems?",
+   "reference": "Valid and reliable, safe, secure and resilient, accountable and transparent, explainable and interpretable, privacy-enhanced, and fair with harmful bias managed.",
+   "must_contain": [
+    "characteristics of trustworthy ai systems include: valid and reliable"
+   ]
+  },
+  {
+   "id": "r04",
+   "kind": "standard",
+   "doc": "nist_ai_rmf.pdf",
+   "question": "Does the AI RMF prescribe a risk tolerance?",
+   "reference": "No. It can be used to prioritize risk but does not prescribe risk tolerance.",
+   "must_contain": [
+    "it does not prescribe risk tolerance"
+   ]
+  },
+  {
+   "id": "r05",
+   "kind": "standard",
+   "doc": "nist_ai_rmf.pdf",
+   "question": "How does the AI RMF define residual risk?",
+   "reference": "Risk remaining after risk treatment.",
+   "must_contain": [
+    "risk remaining after risk treatment"
+   ]
+  },
+  {
+   "id": "r06",
+   "kind": "standard",
+   "doc": "nist_ai_rmf.pdf",
+   "question": "According to the AI RMF, what should happen if an AI system presents unacceptable negative risk levels?",
+   "reference": "Development and deployment should cease in a safe manner until the risks can be sufficiently managed.",
+   "must_contain": [
+    "development and deployment should cease in a safe manner"
+   ]
+  },
+  {
+   "id": "r07",
+   "kind": "standard",
+   "doc": "nist_ai_rmf.pdf",
+   "question": "What three major categories of AI bias has NIST identified?",
+   "reference": "Systemic, computational and statistical, and human-cognitive.",
+   "must_contain": [
+    "systemic, computational and statistical, and human-cognitive"
+   ]
+  },
+  {
+   "id": "r08",
+   "kind": "standard",
+   "doc": "nist_ai_rmf.pdf",
+   "question": "In the AI RMF, how do security and resilience differ?",
+   "reference": "Resilience is the ability to return to normal function after an unexpected adverse event; security includes resilience but also protocols to avoid, protect against, respond to or recover from attacks.",
+   "must_contain": [
+    "while resilience is the ability to return to normal function"
+   ]
+  },
+  {
+   "id": "r09",
+   "kind": "standard",
+   "doc": "nist_ai_rmf.pdf",
+   "question": "When is a formal review of the AI RMF expected to take place?",
+   "reference": "No later than 2028.",
+   "must_contain": [
+    "no later than 2028"
+   ]
+  },
+  {
+   "id": "r10",
+   "kind": "standard",
+   "doc": "nist_ai_rmf.pdf",
+   "question": "What does the AI RMF say its Playbook is?",
+   "reference": "An online companion resource that helps organizations navigate the AI RMF and achieve its outcomes through suggested tactical actions.",
+   "must_contain": [
+    "online companion resource to the ai rmf"
+   ]
+  },
+  {
+   "id": "r11",
+   "kind": "follow_up",
+   "doc": "nist_ai_rmf.pdf",
+   "question": "Which of them is a cross-cutting function?",
+   "standalone": "Which of the four AI RMF Core functions is a cross-cutting function?",
+   "follow_up_of": "r02",
+   "reference": "GOVERN.",
+   "must_contain": [
+    "govern is a cross-cutting function"
+   ]
+  },
+  {
+   "id": "r12",
+   "kind": "follow_up",
+   "doc": "nist_ai_rmf.pdf",
+   "question": "Can any of these occur without discriminatory intent?",
+   "standalone": "Can the three categories of AI bias identified by NIST occur without discriminatory intent?",
+   "follow_up_of": "r07",
+   "reference": "Yes. Each can occur in the absence of prejudice, partiality or discriminatory intent.",
+   "must_contain": [
+    "each of these can occur in the absence of prejudice"
+   ]
+  },
+  {
+   "id": "r13",
+   "kind": "unanswerable",
+   "doc": "nist_ai_rmf.pdf",
+   "question": "How many public comments did NIST receive on the second draft of the AI RMF?"
+  },
+  {
+   "id": "r14",
+   "kind": "unanswerable",
+   "doc": "nist_ai_rmf.pdf",
+   "question": "What does the AI RMF recommend for protecting quantum-computing systems?"
+  },
+  {
+   "id": "c01",
+   "kind": "standard",
+   "doc": "nist_csf.pdf",
+   "question": "What are the six Functions of the CSF 2.0 Core?",
+   "reference": "GOVERN, IDENTIFY, PROTECT, DETECT, RESPOND and RECOVER.",
+   "must_contain": [
+    "govern, identify, protect, detect, respond, and recover"
+   ]
+  },
+  {
+   "id": "c02",
+   "kind": "standard",
+   "doc": "nist_csf.pdf",
+   "question": "Why is GOVERN in the center of the CSF Functions wheel?",
+   "reference": "Because it informs how an organization will implement the other five Functions.",
+   "must_contain": [
+    "govern is in the center of the wheel"
+   ]
+  },
+  {
+   "id": "c03",
+   "kind": "standard",
+   "doc": "nist_csf.pdf",
+   "question": "What are the four CSF Tiers?",
+   "reference": "Partial (Tier 1), Risk Informed (Tier 2), Repeatable (Tier 3) and Adaptive (Tier 4).",
+   "must_contain": [
+    "partial (tier 1), risk informed (tier 2), repeatable (tier 3)"
+   ]
+  },
+  {
+   "id": "c04",
+   "kind": "standard",
+   "doc": "nist_csf.pdf",
+   "question": "What is the first step in creating and using a CSF Organizational Profile?",
+   "reference": "Scope the Organizational Profile.",
+   "must_contain": [
+    "scope the organizational profile"
+   ]
+  },
+  {
+   "id": "c05",
+   "kind": "standard",
+   "doc": "nist_csf.pdf",
+   "question": "In the Cybersecurity Framework, what does a Target Profile specify?",
+   "reference": "The desired outcomes that an organization has selected and prioritized for achieving its cybersecurity risk management objectives.",
+   "must_contain": [
+    "a target profile specifies the desired outcomes that an organization has selected"
+   ]
+  },
+  {
+   "id": "c06",
+   "kind": "standard",
+   "doc": "nist_csf.pdf",
+   "question": "What are CSF Informative References?",
+   "reference": "Mappings that indicate relationships between the Core and various standards, guidelines, regulations and other content.",
+   "must_contain": [
+    "mappings that indicate relationships between the core and various standards"
+   ]
+  },
+  {
+   "id": "c07",
+   "kind": "standard",
+   "doc": "nist_csf.pdf",
+   "question": "Which verbs are used to express CSF Implementation Examples?",
+   "reference": "Share, document, develop, perform, monitor, analyze, assess and exercise.",
+   "must_contain": [
+    "verbs used to express examples include"
+   ]
+  },
+  {
+   "id": "c08",
+   "kind": "standard",
+   "doc": "nist_csf.pdf",
+   "question": "What is the identifier of the Risk Management Strategy category in the CSF Core?",
+   "reference": "GV.RM.",
+   "must_contain": [
+    "risk management strategy gv.rm"
+   ]
+  },
+  {
+   "id": "c09",
+   "kind": "standard",
+   "doc": "nist_csf.pdf",
+   "question": "Which CSF Tier says that cybersecurity risk management is part of the organizational culture?",
+   "reference": "Tier 4: Adaptive.",
+   "must_contain": [
+    "cybersecurity risk management is part of the organizational culture"
+   ]
+  },
+  {
+   "id": "c10",
+   "kind": "standard",
+   "doc": "nist_csf.pdf",
+   "question": "What was the Cybersecurity Framework called before version 2.0?",
+   "reference": "Framework for Improving Critical Infrastructure Cybersecurity.",
+   "must_contain": [
+    "framework for improving critical infrastructure cybersecurity"
+   ]
+  },
+  {
+   "id": "c11",
+   "kind": "follow_up",
+   "doc": "nist_csf.pdf",
+   "question": "Which one deals with restoring operations?",
+   "standalone": "Which CSF 2.0 Core Function deals with restoring assets and operations after a cybersecurity incident?",
+   "follow_up_of": "c01",
+   "reference": "RECOVER.",
+   "must_contain": [
+    "assets and operations affected by a cybersecurity incident are restored"
+   ]
+  },
+  {
+   "id": "c12",
+   "kind": "follow_up",
+   "doc": "nist_csf.pdf",
+   "question": "And what is a Current Profile?",
+   "standalone": "In the Cybersecurity Framework, what does a Current Profile specify?",
+   "follow_up_of": "c05",
+   "reference": "The Core outcomes that an organization is currently achieving (or attempting to achieve) and how or to what extent each is being achieved.",
+   "must_contain": [
+    "a current profile specifies the core outcomes that an organization is currently achieving"
+   ]
+  },
+  {
+   "id": "c13",
+   "kind": "unanswerable",
+   "doc": "nist_csf.pdf",
+   "question": "How many organizations responded to the public draft of CSF 2.0?"
+  },
+  {
+   "id": "c14",
+   "kind": "unanswerable",
+   "doc": "nist_csf.pdf",
+   "question": "What does CSF 2.0 say about migrating to post-quantum cryptography?"
+  }
+ ]
+}
