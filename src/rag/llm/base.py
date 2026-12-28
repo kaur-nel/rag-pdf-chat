@@ -4,6 +4,8 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 
+from rag.llm.usage import UsageLog
+
 
 class LLMError(Exception):
     """Base class for LLM provider errors."""
@@ -25,6 +27,9 @@ class LLMProvider(ABC):
     """Interface every provider implements."""
 
     name: str
+
+    def __init__(self) -> None:
+        self.usage = UsageLog()
 
     @abstractmethod
     def generate(self, prompt: str, system: str | None = None) -> str:

@@ -161,13 +161,23 @@ class Retriever:
         return [replace(candidates[i], score=scores[i]) for i in order]
 
 
-def build_retriever(cfg: AppConfig, store: VectorStore) -> Retriever:
-    """Build the retriever described by the config; loads the reranker only if it is used."""
-    reranker: Reranker | None = None
-    if cfg.retrieval.method.endswith("_rerank"):
-        from rag.rerank import CrossEncoderReranker  # loads a model, so only when configured
+def build_reranker(cfg: AppConfig) -> Reranker | None:
+    """Load the reranker if the configured method uses one, else None. Loading takes seconds,
+    so long-lived programs build it once and pass it on."""
+    if not cfg.retrieval.method.endswith("_rerank"):
+        return None
+    from rag.rerank import CrossEncoderReranker  # loads a model, so only when configured
 
-        reranker = CrossEncoderReranker(cfg.retrieval.reranker_model)
+    return CrossEncoderReranker(cfg.retrieval.reranker_model)
+
+
+def build_retriever(
+    cfg: AppConfig, store: VectorStore, reranker: Reranker | None = None
+) -> Retriever:
+    """Build the retriever described by the config. A reranker that is passed in is reused;
+    otherwise one is loaded, but only if the configured method needs it."""
+    if reranker is None:
+        reranker = build_reranker(cfg)
     return Retriever(
         store,
         reranker,

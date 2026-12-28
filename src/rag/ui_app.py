@@ -47,7 +47,9 @@ def _init_state(res: Resources) -> None:
     if "session_id" in ss:
         return
     ss.session_id = webapp.new_session_id()
-    ss.chat = build_chat_session(res.cfg, res.store, res.llm, ss.session_id)
+    ss.chat = build_chat_session(
+        res.cfg, res.store, res.llm, ss.session_id, res.reranker
+    )
     ss.messages = []
     ss.processed_files = set()
     ss.pending = []

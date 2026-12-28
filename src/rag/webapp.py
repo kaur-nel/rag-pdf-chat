@@ -25,6 +25,8 @@ from rag.llm.base import (
     LLMTransientError,
 )
 from rag.llm.factory import build_provider
+from rag.rerank import Reranker
+from rag.retrieval import build_reranker
 from rag.store import VectorStore
 
 logger = logging.getLogger(__name__)
@@ -54,6 +56,7 @@ class Resources:
     store: VectorStore
     llm: LLMProvider
     documents: DocumentService
+    reranker: Reranker | None = None  # loaded once; None when the method has no reranking
 
 
 def new_session_id() -> str:
@@ -79,7 +82,7 @@ def build_resources(cfg: AppConfig | None = None) -> Resources:
     if purged:
         logger.info("Removed %d session(s) left over from an earlier run", purged)
     llm = build_provider(cfg)  # fails fast if the API key is missing
-    return Resources(cfg, store, llm, build_document_service(cfg, store))
+    return Resources(cfg, store, llm, build_document_service(cfg, store), build_reranker(cfg))
 
 
 def friendly_error(exc: Exception) -> str:

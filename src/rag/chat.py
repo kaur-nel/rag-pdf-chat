@@ -16,6 +16,7 @@ from rag.answer import Answer, AnswerService, AnswerStream, build_answer_service
 from rag.config import AppConfig
 from rag.llm.base import LLMProvider
 from rag.memory import ConversationMemory, build_memory
+from rag.rerank import Reranker
 from rag.rewrite import Rewrite, rewrite_question
 from rag.store import VectorStore
 
@@ -84,10 +85,14 @@ class ChatSession:
 
 
 def build_chat_session(
-    cfg: AppConfig, store: VectorStore, llm: LLMProvider, session_id: str
+    cfg: AppConfig,
+    store: VectorStore,
+    llm: LLMProvider,
+    session_id: str,
+    reranker: Reranker | None = None,
 ) -> ChatSession:
     return ChatSession(
-        build_answer_service(cfg, store, llm),
+        build_answer_service(cfg, store, llm, reranker),
         llm,
         build_memory(cfg),
         session_id,

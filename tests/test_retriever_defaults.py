@@ -1,7 +1,7 @@
 import pytest
 
 from rag.config import load_config
-from rag.retrieval import Retriever, build_retriever
+from rag.retrieval import Retriever, build_reranker, build_retriever
 
 from .helpers import FakeReranker, make_chunks, new_store, sid
 
@@ -48,6 +48,7 @@ def test_reranker_is_loaded_only_when_configured(monkeypatch):
     monkeypatch.setattr("rag.rerank.CrossEncoderReranker", fake_reranker)
     store, s = indexed_store()
     cfg = load_config()
+    cfg.retrieval.method = "hybrid"
     build_retriever(cfg, store)
     assert created == []
 
@@ -55,3 +56,45 @@ def test_reranker_is_loaded_only_when_configured(monkeypatch):
     retriever = build_retriever(cfg, store)
     assert created == [cfg.retrieval.reranker_model]
     assert retriever.search(s, "apples oranges")
+
+# ---- sharing one reranker ----------------------------------------------------------------------
+
+def test_a_reranker_that_is_passed_in_is_reused_not_reloaded(monkeypatch):
+    created: list[str] = []
+    monkeypatch.setattr(
+        "rag.rerank.CrossEncoderReranker", lambda name: created.append(name) or FakeReranker()
+    )
+    store, s = indexed_store()
+    cfg = load_config()
+    cfg.retrieval.method = "hybrid_rerank"
+    shared = FakeReranker()
+    assert build_retriever(cfg, store, shared)._reranker is shared
+    assert created == []
+
+
+def test_build_reranker_is_none_for_methods_without_reranking(monkeypatch):
+    created: list[str] = []
+    monkeypatch.setattr(
+        "rag.rerank.CrossEncoderReranker", lambda name: created.append(name) or FakeReranker()
+    )
+    cfg = load_config()
+    for method in ("dense", "dense_mmr", "bm25", "hybrid"):
+        cfg.retrieval.method = method
+        assert build_reranker(cfg) is None
+    assert created == []
+    cfg.retrieval.method = "dense_rerank"
+    assert build_reranker(cfg) is not None
+    assert created == [cfg.retrieval.reranker_model]
+
+
+def test_chat_sessions_built_with_the_same_reranker_share_it():
+    from rag.chat import build_chat_session
+    from rag.llm.mock import MockLLM
+
+    cfg = load_config()
+    store, s = indexed_store()
+    shared = FakeReranker()
+    one = build_chat_session(cfg, store, MockLLM(), s, shared)
+    two = build_chat_session(cfg, store, MockLLM(), s, shared)
+    assert one._service._retriever._reranker is shared
+    assert two._service._retriever._reranker is shared

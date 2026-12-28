@@ -14,7 +14,7 @@ chunking:
   overlap_tokens: 40
 
 retrieval:
-  method: hybrid       # dense | dense_mmr | bm25 | hybrid | dense_rerank | hybrid_rerank
+  method: hybrid_rerank  # dense | dense_mmr | bm25 | hybrid | dense_rerank | hybrid_rerank
   top_k: 5
   mmr_lambda: 0.5         # only used by dense_mmr
   candidate_pool: 20      # chunks fetched before MMR, fusion or reranking

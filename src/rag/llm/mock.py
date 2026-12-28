@@ -16,6 +16,7 @@ class MockLLM(LLMProvider):
         responses: list[str | Exception] | None = None,
         default: str = "mock answer",
     ):
+        super().__init__()
         self._responses = list(responses or [])
         self._default = default
         self.calls: list[tuple[str, str | None]] = []
@@ -23,7 +24,9 @@ class MockLLM(LLMProvider):
     def _next(self) -> str:
         item = self._responses.pop(0) if self._responses else self._default
         if isinstance(item, Exception):
+            self.usage.record_failure()
             raise item
+        self.usage.record(None, None)  # the mock has no token counts
         return item
 
     def generate(self, prompt: str, system: str | None = None) -> str:

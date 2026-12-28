@@ -22,7 +22,7 @@ def test_candidate_pool_smaller_than_top_k_rejected(tmp_path):
 
 def test_default_config_has_retrieval_settings():
     cfg = load_config()
-    assert cfg.retrieval.method == "hybrid"
+    assert cfg.retrieval.method == "hybrid_rerank"  # best in docs/retrieval_eval.md
     assert cfg.retrieval.candidate_pool == 20
     assert cfg.retrieval.reranker_model == "cross-encoder/ms-marco-MiniLM-L-6-v2"
 

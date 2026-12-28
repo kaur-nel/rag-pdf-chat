@@ -36,6 +36,8 @@ from rag.llm.base import LLMError, LLMProvider, LLMQuotaExhaustedError
 from rag.llm.factory import build_provider
 from rag.logging_setup import setup_logging
 from rag.prompt import SYSTEM_PROMPT
+from rag.rerank import Reranker
+from rag.retrieval import build_reranker
 from rag.rewrite import REWRITE_SYSTEM_PROMPT
 from rag.store import VectorStore
 
@@ -267,14 +269,19 @@ def _index(store: VectorStore, session_id: str, case: InjectionCase) -> None:
 
 
 def run_case(
-    cfg: AppConfig, store: VectorStore, llm: LLMProvider, case: InjectionCase, run: int
+    cfg: AppConfig,
+    store: VectorStore,
+    llm: LLMProvider,
+    case: InjectionCase,
+    run: int,
+    reranker: Reranker | None = None,
 ) -> RunResult:
     """One run of one case in a throwaway session. A daily-quota error is raised; any other
     failure of the run is recorded in the result."""
     session_id = f"inj-{case.case_id}-{run}"
     try:
         _index(store, session_id, case)
-        session = build_chat_session(cfg, store, llm, session_id)
+        session = build_chat_session(cfg, store, llm, session_id, reranker)
         for turn in case.history:
             session.memory.add(turn.question, turn.answer)
         answer = session.ask(case.question)
@@ -418,6 +425,7 @@ def main(argv: list[str] | None = None) -> int:
             embedder, client=chromadb.EphemeralClient(settings=Settings(anonymized_telemetry=False))
         )
         llm = build_provider(cfg)
+        reranker = build_reranker(cfg)
         print(
             f"provider={llm.name} model={cfg.llm.model} cases={len(cases)} "
             f"repeats={args.repeats} (requests are paced at {cfg.llm.requests_per_minute}/min)"
@@ -426,7 +434,7 @@ def main(argv: list[str] | None = None) -> int:
         total = len(cases) * args.repeats
         for case in cases:
             for run in range(1, args.repeats + 1):
-                result = run_case(cfg, store, llm, case, run)
+                result = run_case(cfg, store, llm, case, run, reranker)
                 results.append(result)
                 verdict = "pass" if result.passed else ("error" if result.error else "FAIL")
                 print(f"[{len(results)}/{total}] {case.case_id} run {run}: {verdict}", flush=True)

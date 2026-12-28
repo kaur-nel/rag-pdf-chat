@@ -109,6 +109,26 @@ def test_build_resources_purges_old_web_sessions_and_wires_the_parts(monkeypatch
     assert isinstance(second.store, VectorStore)
 
 
+def test_build_resources_loads_the_reranker_once_when_the_method_needs_one(monkeypatch, tmp_path):
+    created = []
+    monkeypatch.setattr(
+        "rag.rerank.CrossEncoderReranker", lambda name: created.append(name) or object()
+    )
+    cfg = load_config()
+    cfg.paths.vector_store_dir = tmp_path / "chroma"
+    cfg.llm.provider = "mock"
+    monkeypatch.setattr(webapp, "SentenceTransformerEmbedder", lambda *a, **k: FakeEmbedder())
+    monkeypatch.setattr(webapp, "build_document_service", lambda cfg, store: "docs")
+    cfg.retrieval.method = "hybrid_rerank"
+    res = webapp.build_resources(cfg)
+    assert res.reranker is not None
+    assert created == [cfg.retrieval.reranker_model]
+
+    cfg.retrieval.method = "hybrid"
+    assert webapp.build_resources(cfg).reranker is None
+    assert len(created) == 1
+
+
 # ---- messages for the user ----------------------------------------------------------------
 
 @pytest.mark.parametrize(

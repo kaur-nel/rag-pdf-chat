@@ -15,6 +15,7 @@ from typing import Literal
 from rag.config import AppConfig
 from rag.llm.base import LLMError, LLMPermanentError, LLMProvider
 from rag.prompt import NO_ANSWER, BuiltPrompt, Source, build_prompt
+from rag.rerank import Reranker
 from rag.retrieval import Retriever, build_retriever
 from rag.store import VectorStore
 
@@ -270,8 +271,11 @@ class AnswerService:
 
 
 def build_answer_service(
-    cfg: AppConfig, store: VectorStore, llm: LLMProvider
+    cfg: AppConfig, store: VectorStore, llm: LLMProvider, reranker: Reranker | None = None
 ) -> AnswerService:
     return AnswerService(
-        build_retriever(cfg, store), store, llm, max_question_chars=cfg.limits.max_question_chars
+        build_retriever(cfg, store, reranker),
+        store,
+        llm,
+        max_question_chars=cfg.limits.max_question_chars,
     )

@@ -50,6 +50,26 @@ def _quota_ids(exc: Exception) -> list[str]:
     return ids
 
 
+def _token_counts(meta: Any) -> tuple[int | None, int | None]:
+    """(input, output) tokens from a response's usage_metadata, or (None, None) if missing.
+
+    Thinking tokens are billed as output, so they are added to the output count.
+    """
+    if meta is None:
+        return None, None
+    prompt = getattr(meta, "prompt_token_count", None)
+    candidates = getattr(meta, "candidates_token_count", None)
+    thoughts = getattr(meta, "thoughts_token_count", None)
+    if not isinstance(prompt, int) or isinstance(prompt, bool):
+        return None, None
+    out = (candidates if isinstance(candidates, int) else 0) + (
+        thoughts if isinstance(thoughts, int) else 0
+    )
+    if not isinstance(candidates, int) and not isinstance(thoughts, int):
+        return None, None
+    return prompt, out
+
+
 def _map_error(exc: Exception) -> Exception:
     """Translate SDK and network errors into our transient/permanent error types."""
     if isinstance(exc, genai_errors.APIError):
@@ -78,6 +98,7 @@ class GeminiProvider(LLMProvider):
         sleep: Callable[[float], None] = time.sleep,
         limiter: RateLimiter | None = None,
     ) -> None:
+        super().__init__()
         self._cfg = cfg
         self._sleep = sleep  # used for retry backoff only
         # every attempt, including retries, counts against the provider's per-minute quota
@@ -106,11 +127,14 @@ class GeminiProvider(LLMProvider):
                     model=self._cfg.model, contents=prompt, config=self._gen_config(system)
                 )
             except (genai_errors.APIError, httpx.HTTPError) as exc:
+                self.usage.record_failure()
                 raise _map_error(exc) from exc
             if not resp.text:
+                self.usage.record_failure()
                 raise LLMPermanentError(
                     "Gemini returned an empty response (it may have been blocked by safety filters)"
                 )
+            self.usage.record(*_token_counts(getattr(resp, "usage_metadata", None)))
             return resp.text
 
         return call_with_backoff(_call, max_retries=self._cfg.max_retries, sleep=self._sleep)
@@ -120,14 +144,24 @@ class GeminiProvider(LLMProvider):
 
         def _make() -> Iterator[str]:
             self.limiter.acquire()
+            meta: Any = None
+            finished = False
             try:
                 for chunk in self._client.models.generate_content_stream(
                     model=self._cfg.model, contents=prompt, config=self._gen_config(system)
                 ):
+                    # the token counts arrive on the last chunks; keep the latest one seen
+                    meta = getattr(chunk, "usage_metadata", None) or meta
                     if chunk.text:
                         yield chunk.text
+                finished = True
             except (genai_errors.APIError, httpx.HTTPError) as exc:
                 raise _map_error(exc) from exc
+            finally:  # also runs when the reader stops early or an error is raised
+                if finished:
+                    self.usage.record(*_token_counts(meta))
+                else:
+                    self.usage.record_failure()
 
         yield from stream_with_backoff(
             _make, max_retries=self._cfg.max_retries, sleep=self._sleep
