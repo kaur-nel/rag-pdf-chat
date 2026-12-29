@@ -1,4 +1,4 @@
-.PHONY: lint test check eval-injection eval-set eval-retrieval
+.PHONY: lint test check eval-injection eval-set eval-retrieval eval-answers
 
 lint:
 	python -m ruff check .
@@ -19,3 +19,8 @@ eval-set:
 # retrieval grid: chunk size x method, hit-rate@k and MRR (no API calls; writes docs/retrieval_eval.md and .json)
 eval-retrieval:
 	python -m rag.eval_grid
+
+# asks the real LLM every evaluation question (resumable; --max-requests limits one run).
+# Run it repeatedly until it says everything is done. Example: make eval-answers ARGS="--max-requests 30"
+eval-answers:
+	python -m rag.eval_answers $(ARGS)

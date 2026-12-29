@@ -10,3 +10,5 @@ data/processed/*
 !data/processed/.gitkeep
 chroma_db/
 .vscode/*.local
+# raw LLM results of the evaluation: they hold excerpts of the evaluation PDFs
+data/eval/runs/
