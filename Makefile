@@ -1,4 +1,4 @@
-.PHONY: lint test check eval-injection eval-set eval-retrieval eval-answers
+.PHONY: lint test check eval-injection eval-set eval-retrieval eval-answers eval-judge
 
 lint:
 	python -m ruff check .
@@ -24,3 +24,7 @@ eval-retrieval:
 # Run it repeatedly until it says everything is done. Example: make eval-answers ARGS="--max-requests 30"
 eval-answers:
 	python -m rag.eval_answers $(ARGS)
+
+# judges the saved answers with the LLM (resumable) and writes docs/evaluation.md and .json
+eval-judge:
+	python -m rag.eval_judge $(ARGS)

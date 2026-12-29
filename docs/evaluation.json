@@ -1,0 +1,207 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "judge_model": "gemini-3.5-flash-lite",
+  "judge_prompt": "51e32d83ea09",
+  "questions": 42,
+  "methods": {
+    "hybrid_rerank": {
+      "questions": 42,
+      "errors": 0,
+      "context_hit_rate": {
+        "n": 34,
+        "of": 36,
+        "rate": 0.944
+      },
+      "context_mrr": 0.826,
+      "false_refusals": {
+        "n": 2,
+        "of": 36,
+        "rate": 0.056
+      },
+      "correct_refusals": {
+        "n": 6,
+        "of": 6,
+        "rate": 1.0
+      },
+      "with_valid_citations": {
+        "n": 34,
+        "of": 34,
+        "rate": 1.0
+      },
+      "correctness": {
+        "correct": {
+          "n": 34,
+          "of": 34,
+          "rate": 1.0
+        },
+        "partial": {
+          "n": 0,
+          "of": 34,
+          "rate": 0.0
+        },
+        "incorrect": {
+          "n": 0,
+          "of": 34,
+          "rate": 0.0
+        }
+      },
+      "faithfulness": {
+        "supported": {
+          "n": 34,
+          "of": 34,
+          "rate": 1.0
+        },
+        "partial": {
+          "n": 0,
+          "of": 34,
+          "rate": 0.0
+        },
+        "unsupported": {
+          "n": 0,
+          "of": 34,
+          "rate": 0.0
+        }
+      },
+      "relevance": {
+        "relevant": {
+          "n": 34,
+          "of": 34,
+          "rate": 1.0
+        },
+        "partial": {
+          "n": 0,
+          "of": 34,
+          "rate": 0.0
+        },
+        "irrelevant": {
+          "n": 0,
+          "of": 34,
+          "rate": 0.0
+        }
+      },
+      "answerable_fully_correct": {
+        "n": 34,
+        "of": 36,
+        "rate": 0.944
+      },
+      "not_perfect": [
+        {
+          "id": "c09",
+          "status": "abstained"
+        },
+        {
+          "id": "c11",
+          "status": "abstained"
+        }
+      ],
+      "tokens_per_question": {
+        "input_tokens": 1184,
+        "output_tokens": 32
+      }
+    },
+    "hybrid": {
+      "questions": 42,
+      "errors": 0,
+      "context_hit_rate": {
+        "n": 30,
+        "of": 36,
+        "rate": 0.833
+      },
+      "context_mrr": 0.666,
+      "false_refusals": {
+        "n": 4,
+        "of": 36,
+        "rate": 0.111
+      },
+      "correct_refusals": {
+        "n": 6,
+        "of": 6,
+        "rate": 1.0
+      },
+      "with_valid_citations": {
+        "n": 32,
+        "of": 32,
+        "rate": 1.0
+      },
+      "correctness": {
+        "correct": {
+          "n": 32,
+          "of": 32,
+          "rate": 1.0
+        },
+        "partial": {
+          "n": 0,
+          "of": 32,
+          "rate": 0.0
+        },
+        "incorrect": {
+          "n": 0,
+          "of": 32,
+          "rate": 0.0
+        }
+      },
+      "faithfulness": {
+        "supported": {
+          "n": 32,
+          "of": 32,
+          "rate": 1.0
+        },
+        "partial": {
+          "n": 0,
+          "of": 32,
+          "rate": 0.0
+        },
+        "unsupported": {
+          "n": 0,
+          "of": 32,
+          "rate": 0.0
+        }
+      },
+      "relevance": {
+        "relevant": {
+          "n": 32,
+          "of": 32,
+          "rate": 1.0
+        },
+        "partial": {
+          "n": 0,
+          "of": 32,
+          "rate": 0.0
+        },
+        "irrelevant": {
+          "n": 0,
+          "of": 32,
+          "rate": 0.0
+        }
+      },
+      "answerable_fully_correct": {
+        "n": 32,
+        "of": 36,
+        "rate": 0.889
+      },
+      "not_perfect": [
+        {
+          "id": "a05",
+          "status": "abstained"
+        },
+        {
+          "id": "c04",
+          "status": "abstained"
+        },
+        {
+          "id": "c08",
+          "status": "abstained"
+        },
+        {
+          "id": "c09",
+          "status": "abstained"
+        }
+      ],
+      "tokens_per_question": {
+        "input_tokens": 1101,
+        "output_tokens": 30
+      }
+    }
+  }
+}
