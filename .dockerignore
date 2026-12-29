@@ -1,0 +1,10 @@
+# allow-list: everything is excluded unless named here
+*
+!requirements.txt
+!configs
+!src
+!.streamlit
+**/__pycache__
+**/*.pyc
+**/*.egg-info
+.streamlit/secrets.toml
