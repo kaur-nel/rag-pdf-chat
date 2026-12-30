@@ -9,9 +9,7 @@ ENV PYTHONUNBUFFERED=1 \
 WORKDIR /app
 RUN useradd --create-home --uid 1000 app && chown app:app /app
 
-# CPU-only torch first, so the pin in requirements.txt is already satisfied
-# and pip does not pull the much larger GPU build. Keep the two versions equal.
-RUN pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+# requirements.txt selects the CPU-only torch wheel on Linux
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 

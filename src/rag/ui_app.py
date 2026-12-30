@@ -10,14 +10,20 @@ models and the vector store are shared.
 from __future__ import annotations
 
 import logging
+import os
+import sys
+from pathlib import Path
 
 import streamlit as st
 
-from rag import webapp
-from rag.chat import build_chat_session
-from rag.config import ConfigError
-from rag.logging_setup import setup_logging
-from rag.webapp import ChatMessage, Notice, Resources
+# hosts that run this file directly do not put src/ on the import path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from rag import webapp  # noqa: E402
+from rag.chat import build_chat_session  # noqa: E402
+from rag.config import ConfigError  # noqa: E402
+from rag.logging_setup import setup_logging  # noqa: E402
+from rag.webapp import ChatMessage, Notice, Resources  # noqa: E402
 
 logger = logging.getLogger(__name__)
 
@@ -30,7 +36,18 @@ def get_resources() -> Resources:
     return webapp.build_resources()
 
 
+def _export_secrets() -> None:
+    """Copy the API key from Streamlit secrets to the environment; .env still works without it."""
+    try:
+        key = st.secrets.get("GEMINI_API_KEY")
+    except FileNotFoundError:  # no secrets file, as in local and Docker runs
+        return
+    if key:
+        os.environ.setdefault("GEMINI_API_KEY", str(key))
+
+
 def _load_resources() -> Resources:
+    _export_secrets()
     try:
         return get_resources()
     except ConfigError as exc:
@@ -55,6 +72,7 @@ def _init_state(res: Resources) -> None:
     ss.pending = []
     ss.notices = []
     ss.uploader_key = 0
+    ss.questions_asked = 0  # not reset by "New chat"
 
 
 def _add_notices(notices) -> None:
@@ -176,6 +194,7 @@ def _render(message: ChatMessage) -> None:
 
 def _ask(question: str) -> None:
     ss = st.session_state
+    ss.questions_asked += 1
     ss.messages.append(ChatMessage("user", question))
     with st.chat_message("user"):
         st.text(question)
@@ -213,12 +232,16 @@ def main() -> None:
         _render(message)
     if doc_count == 0:
         st.info("Upload a PDF in the sidebar to start.")
+    limit = res.cfg.limits.max_questions_per_session
+    used_up = st.session_state.questions_asked >= limit
+    if used_up:
+        st.info(f"This demo allows {limit} questions per session, and you have used them all.")
     question = st.chat_input(
         "Ask a question about your documents",
         max_chars=res.cfg.limits.max_question_chars,
-        disabled=doc_count == 0,
+        disabled=doc_count == 0 or used_up,
     )
-    if question:
+    if question and not used_up:
         _ask(question)
 
 

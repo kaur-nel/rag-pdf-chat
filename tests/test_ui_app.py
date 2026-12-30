@@ -265,3 +265,13 @@ def test_a_startup_error_shows_one_message_and_stops(monkeypatch):
     assert [e.value for e in at.error] == ["GEMINI_API_KEY is not set. Add it to your .env file."]
     assert not at.chat_input
     st.cache_resource.clear()
+
+def test_questions_stop_at_the_session_limit_even_after_new_chat(env, tmp_path):
+    env.cfg.limits.max_questions_per_session = 1
+    at = upload(start(), tmp_path, "fruit.pdf", LONG_A)
+    at = ask(at, "Where do apples grow?")
+    assert at.chat_input[0].disabled
+    button(at, "New chat").click()
+    at.run()
+    assert at.chat_input[0].disabled
+    assert any("allows 1 questions" in i.value for i in at.info)

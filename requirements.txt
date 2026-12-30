@@ -111,7 +111,9 @@ tenacity==9.1.4
 threadpoolctl==3.8.0
 tokenizers==0.23.3
 tomlkit==0.15.3
-torch==2.15.0
+torch @ https://download.pytorch.org/whl/cpu/torch-2.15.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl ; sys_platform == "linux" and platform_machine == "x86_64" and python_version == "3.12"
+torch==2.15.0 ; sys_platform != "linux" or platform_machine != "x86_64" or python_version != "3.12"
+pysqlite3-binary ; sys_platform == "linux" and platform_machine == "x86_64"
 tqdm==4.70.2
 transformers==5.27.1
 truststore==0.10.5
