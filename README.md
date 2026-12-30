@@ -3,6 +3,8 @@
 Upload PDFs, ask questions and get answers that cite their sources. If the documents do not
 contain the answer, the app says so.
 
+**Live demo:** https://rag-pdf-chat-b.streamlit.app/ (it sleeps when unused, so waking it can take a while)
+
 ## Problem and data
 
 Finding one fact in long documents is slow, and a general chatbot may answer from memory with no
@@ -82,4 +84,4 @@ documents before rollout.
 
 ## Next steps
 
-Public deployment, a demo GIF, unseen-question evaluation and a FastAPI backend.
+A demo GIF, unseen-question evaluation and a FastAPI backend.
