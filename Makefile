@@ -28,3 +28,7 @@ eval-answers:
 # judges the saved answers with the LLM (resumable) and writes docs/evaluation.md and .json
 eval-judge:
 	python -m rag.eval_judge $(ARGS)
+
+# rebuilds the results block in README.md from docs/*.json
+readme:
+	python scripts/build_readme.py

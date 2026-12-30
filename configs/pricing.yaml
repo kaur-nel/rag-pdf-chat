@@ -1,0 +1,5 @@
+# Gemini paid tier, standard, USD per 1M tokens. Check the pricing page before relying on it.
+model: gemini-3.5-flash-lite
+input_usd_per_million: 0.30
+output_usd_per_million: 2.50
+checked_on: "2026-12-29"
