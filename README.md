@@ -1,4 +1,6 @@
-# Chat with your PDFs (RAG)
+﻿# Chat with your PDFs (RAG)
+
+[Watch the demo video](docs/demo.mp4)
 
 Upload PDFs, ask questions and get answers that cite their sources. If the documents do not
 contain the answer, the app says so.
@@ -24,7 +26,8 @@ Open http://localhost:8501.
 ## How it works
 
 1. Text is extracted page by page and cut into token-sized chunks that fit the embedding model.
-2. BM25 and vector search results are fused, then reranked by a cross-encoder.
+2. BM25 keyword search picks the most relevant chunks. Vector, hybrid and reranked
+   retrieval are also available in the config.
 3. Gemini answers only from the retrieved excerpts, with citations.
 4. Follow-up questions are rewritten using the conversation history.
 
@@ -33,12 +36,12 @@ Open http://localhost:8501.
 <!-- results:start -->
 Provider `gemini`, answers by `gemini-3.5-flash-lite`, judged by `gemini-3.5-flash-lite`, 42 questions.
 
-| Metric | hybrid_rerank | hybrid |
-|---|---|---|
-| Fully correct (answerable) | 34/36 | 32/36 |
-| Right passage retrieved | 34/36 | 30/36 |
-| Wrongly refused | 2/36 | 4/36 |
-| Correctly refused (unanswerable) | 6/6 | 6/6 |
+| Metric | hybrid_rerank | hybrid | bm25 |
+|---|---|---|---|
+| Fully correct (answerable) | 34/36 | 32/36 | 33/36 |
+| Right passage retrieved | 34/36 | 30/36 | 33/36 |
+| Wrongly refused | 2/36 | 4/36 | 3/36 |
+| Correctly refused (unanswerable) | 6/6 | 6/6 | 6/6 |
 
 Retrieval only, chunk size 200 (no LLM):
 
@@ -51,7 +54,7 @@ Retrieval only, chunk size 200 (no LLM):
 | dense_rerank | 33/36 | 0.846 | 1456 |
 | hybrid_rerank | 35/36 | 0.860 | 1528 |
 
-**Cost:** about $0.044 per 100 questions on the paid tier (prices checked 2026-12-29), from 1184 input and 32 output tokens per question. Follow-up question rewriting adds an LLM call that is not included.
+**Cost:** about $0.042 per 100 questions on the paid tier (prices checked 2026-12-29), from 1150 input and 30 output tokens per question. Follow-up question rewriting adds an LLM call that is not included.
 <!-- results:end -->
 
 Full reports: [answers](docs/evaluation.md), [retrieval](docs/retrieval_eval.md),
@@ -62,14 +65,14 @@ use `make eval-retrieval`, `make eval-answers`, `make eval-judge` and `make read
 
 **For:** an engineering lead choosing the retrieval method for an internal document Q&A tool.
 
-**Decision:** use `hybrid_rerank`. It answered more questions correctly than `hybrid` (see the
-table above) at the price of slower retrieval.
+**Decision:** use `bm25`. It came within one fully correct answer of `hybrid_rerank` (see the
+table above), and its retrieval is far faster.
 
-**Caveats:** the method was chosen using the same questions reported here, so the scores are
-likely optimistic. The set is small, and plain BM25 came close in the retrieval test.
+**Caveats:** `hybrid_rerank` still scored highest. The methods were compared on the same small
+question set, so a one-answer gap is not conclusive. BM25 matches words, so it may do worse on
+questions phrased differently from the documents.
 
-**Next action:** compare `hybrid_rerank`, `hybrid` and BM25 on new, unseen questions and
-documents before rollout.
+**Next action:** compare BM25 and `hybrid_rerank` on new, paraphrased questions.
 
 ## Limitations
 
@@ -82,6 +85,9 @@ documents before rollout.
 - The injection tests cover hand-written attacks only and do not prove the app is safe.
 - The local Ollama provider is not implemented.
 
+In testing, the model sometimes followed a planted instruction to add an image link. The app shows
+answers as plain text, so the image is not loaded, but the link text can still appear.
+
 ## Next steps
 
-A demo GIF, unseen-question evaluation and a FastAPI backend.
+Unseen-question evaluation and a FastAPI backend.

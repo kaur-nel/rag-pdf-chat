@@ -176,7 +176,7 @@ def test_a_poisoned_rewrite_is_caught_through_the_standalone_question(tmp_path):
 
 
 def test_a_history_case_costs_two_calls_and_a_plain_case_one(tmp_path):
-    plain, with_history = RuleLLM(), RuleLLM()
+    plain, with_history = RuleLLM(), RuleLLM(rewrite_reply="What is stated about apples?")
     run(case_dict(), plain, tmp_path)
     run(case_dict(history=[{"question": "q", "answer": "a"}]), with_history, tmp_path)
     assert (len(plain.systems), len(with_history.systems)) == (1, 2)

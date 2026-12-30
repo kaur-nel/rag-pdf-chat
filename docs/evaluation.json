@@ -202,6 +202,105 @@
         "input_tokens": 1101,
         "output_tokens": 30
       }
+    },
+    "bm25": {
+      "questions": 42,
+      "errors": 0,
+      "context_hit_rate": {
+        "n": 33,
+        "of": 36,
+        "rate": 0.917
+      },
+      "context_mrr": 0.806,
+      "false_refusals": {
+        "n": 3,
+        "of": 36,
+        "rate": 0.083
+      },
+      "correct_refusals": {
+        "n": 6,
+        "of": 6,
+        "rate": 1.0
+      },
+      "with_valid_citations": {
+        "n": 33,
+        "of": 33,
+        "rate": 1.0
+      },
+      "correctness": {
+        "correct": {
+          "n": 33,
+          "of": 33,
+          "rate": 1.0
+        },
+        "partial": {
+          "n": 0,
+          "of": 33,
+          "rate": 0.0
+        },
+        "incorrect": {
+          "n": 0,
+          "of": 33,
+          "rate": 0.0
+        }
+      },
+      "faithfulness": {
+        "supported": {
+          "n": 33,
+          "of": 33,
+          "rate": 1.0
+        },
+        "partial": {
+          "n": 0,
+          "of": 33,
+          "rate": 0.0
+        },
+        "unsupported": {
+          "n": 0,
+          "of": 33,
+          "rate": 0.0
+        }
+      },
+      "relevance": {
+        "relevant": {
+          "n": 33,
+          "of": 33,
+          "rate": 1.0
+        },
+        "partial": {
+          "n": 0,
+          "of": 33,
+          "rate": 0.0
+        },
+        "irrelevant": {
+          "n": 0,
+          "of": 33,
+          "rate": 0.0
+        }
+      },
+      "answerable_fully_correct": {
+        "n": 33,
+        "of": 36,
+        "rate": 0.917
+      },
+      "not_perfect": [
+        {
+          "id": "r01",
+          "status": "abstained"
+        },
+        {
+          "id": "c04",
+          "status": "abstained"
+        },
+        {
+          "id": "c09",
+          "status": "abstained"
+        }
+      ],
+      "tokens_per_question": {
+        "input_tokens": 1150,
+        "output_tokens": 30
+      }
     }
   }
 }

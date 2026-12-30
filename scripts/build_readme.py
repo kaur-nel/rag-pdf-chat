@@ -15,7 +15,8 @@ def _frac(value: dict) -> str:
     return f"{value['n']}/{value['of']}"
 
 
-def render(evaluation: dict, retrieval: dict, pricing: dict) -> str:
+def render(evaluation: dict, retrieval: dict, pricing: dict,
+           method: str = "bm25") -> str:
     """Return the Markdown results block."""
     if pricing["model"] != evaluation["model"]:
         raise ValueError("configs/pricing.yaml is for a different model than the evaluation")
@@ -50,7 +51,7 @@ def render(evaluation: dict, retrieval: dict, pricing: dict) -> str:
         lines.append(f"| {cell['method']} | {hits}/{len(ranks)} | {mrr:.3f} "
                      f"| {cell['ms_per_query']:.0f} |")
 
-    tokens = methods["hybrid_rerank"]["tokens_per_question"]
+    tokens = methods[method]["tokens_per_question"]
     cost = 100 * (
         tokens["input_tokens"] * pricing["input_usd_per_million"]
         + tokens["output_tokens"] * pricing["output_usd_per_million"]
@@ -72,6 +73,8 @@ def main() -> int:
         json.loads((ROOT / "docs/evaluation.json").read_text(encoding="utf-8")),
         json.loads((ROOT / "docs/retrieval_eval.json").read_text(encoding="utf-8")),
         yaml.safe_load((ROOT / "configs/pricing.yaml").read_text(encoding="utf-8")),
+        yaml.safe_load((ROOT / "configs/config.yaml").read_text(encoding="utf-8"))
+        ["retrieval"]["method"],
     )
     head, rest = text.split(START, 1)
     tail = rest.split(END, 1)[1]
