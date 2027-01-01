@@ -19,6 +19,7 @@ retrieval:
   mmr_lambda: 0.5         # only used by dense_mmr
   candidate_pool: 20      # chunks fetched before MMR, fusion or reranking
   reranker_model: cross-encoder/ms-marco-MiniLM-L-6-v2
+  summary_chunks: 8   # opening chunks sent for "summarize this document" requests
 
 llm:
   provider: gemini        # gemini | ollama | mock

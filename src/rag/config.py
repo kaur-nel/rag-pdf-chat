@@ -52,6 +52,7 @@ class RetrievalConfig(BaseModel):
     mmr_lambda: float = Field(ge=0.0, le=1.0)
     candidate_pool: int = Field(ge=1, le=200)
     reranker_model: str = Field(min_length=1)
+    summary_chunks: int = Field(default=8, ge=1, le=50)
 
     @model_validator(mode="after")
     def _pool_at_least_top_k(self) -> RetrievalConfig:

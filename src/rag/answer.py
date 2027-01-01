@@ -18,6 +18,7 @@ from rag.prompt import NO_ANSWER, BuiltPrompt, Source, build_prompt
 from rag.rerank import Reranker
 from rag.retrieval import Retriever, build_retriever
 from rag.store import VectorStore
+from rag.summary import is_summary_request, opening_chunks
 
 logger = logging.getLogger(__name__)
 
@@ -211,6 +212,7 @@ class AnswerService:
         store: VectorStore,
         llm: LLMProvider,
         max_question_chars: int = 1000,
+        summary_chunks: int = 8,
     ) -> None:
         if max_question_chars < 1:
             raise ValueError("max_question_chars must be at least 1")
@@ -218,6 +220,7 @@ class AnswerService:
         self._store = store
         self._llm = llm
         self._max_chars = max_question_chars
+        self._summary_chunks = summary_chunks
 
     def check_question(self, question: str) -> str:
         """Return the stripped question, or raise QuestionError if it is empty or too long."""
@@ -235,7 +238,10 @@ class AnswerService:
         question = self.check_question(question)
         if not self._store.list_documents(session_id):
             return Answer(NO_DOCUMENTS_MESSAGE, "no_documents")
-        chunks = self._retriever.search(session_id, question)
+        if is_summary_request(question):
+            chunks = opening_chunks(self._store.get_all_chunks(session_id), self._summary_chunks)
+        else:
+            chunks = self._retriever.search(session_id, question)
         if not chunks:
             return Answer(NO_ANSWER, "no_results")
         return build_prompt(question, chunks)
@@ -278,4 +284,5 @@ def build_answer_service(
         store,
         llm,
         max_question_chars=cfg.limits.max_question_chars,
+        summary_chunks=cfg.retrieval.summary_chunks,
     )

@@ -28,6 +28,7 @@ from rag.llm.factory import build_provider
 from rag.rerank import Reranker
 from rag.retrieval import build_reranker
 from rag.store import VectorStore
+from rag.summary import is_summary_request
 
 logger = logging.getLogger(__name__)
 
@@ -227,10 +228,13 @@ def message_from_answer(
     searched = answer.standalone_question
     if searched.strip() == question.strip():
         searched = ""
+    note = status_note(answer, stream_failed)
+    if answer.sources and is_summary_request(question):
+        note = f"Based only on the opening sections, not the full text. {note}".strip()
     return ChatMessage(
         "assistant",
         answer.text,
-        note=status_note(answer, stream_failed),
+        note=note,
         searched_for=searched,
         sources=cited_sources(answer),
     )

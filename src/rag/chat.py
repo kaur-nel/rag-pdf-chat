@@ -18,6 +18,7 @@ from rag.llm.base import LLMProvider
 from rag.memory import ConversationMemory, build_memory
 from rag.rerank import Reranker
 from rag.rewrite import Rewrite, rewrite_question
+from rag.summary import is_summary_request
 from rag.store import VectorStore
 
 logger = logging.getLogger(__name__)
@@ -55,7 +56,12 @@ class ChatSession:
     def _standalone(self, question: str) -> tuple[str, Rewrite]:
         """Validate the question first (no LLM call if it is bad), then rewrite it."""
         original = self._service.check_question(question)
-        rewrite = rewrite_question(self._llm, self._memory.turns(), original, self._max_chars)
+        if is_summary_request(original):  # needs no context, and a rewrite could change it
+            rewrite = Rewrite(original, "no_history")
+        else:
+            rewrite = rewrite_question(
+                self._llm, self._memory.turns(), original, self._max_chars
+            )
         logger.info("rewrite status=%s", rewrite.status)
         return original, rewrite
 
